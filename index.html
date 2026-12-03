@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f8fbff">
+<title>Let's talk! — What's your name? / How old are you?</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+
+  :root{
+    --pad:clamp(6px,1.8vmin,18px);
+    --gap:clamp(5px,1.4vmin,16px);
+    --radius:clamp(12px,2.6vmin,26px);
+    --btn-font:clamp(16px,4.9vmin,34px);
+    --q-font:clamp(15px,4.4vmin,32px);
+  }
+
+  body{
+    height:100vh;height:100dvh;
+    display:flex;flex-direction:column;
+    gap:var(--gap);
+    padding:
+      calc(var(--pad) + env(safe-area-inset-top))
+      calc(var(--pad) + env(safe-area-inset-right))
+      calc(var(--pad) + env(safe-area-inset-bottom))
+      calc(var(--pad) + env(safe-area-inset-left));
+    font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",system-ui,-apple-system,sans-serif;
+    color:#3b3b66;
+    background:
+      radial-gradient(circle at 12% 12%, #d9f1ff 0%, transparent 42%),
+      radial-gradient(circle at 88% 14%, #ffe4f1 0%, transparent 42%),
+      radial-gradient(circle at 50% 108%, #e3ffe6 0%, transparent 55%),
+      #f8fbff;
+    user-select:none;-webkit-user-select:none;
+    -webkit-text-size-adjust:100%;
+    touch-action:manipulation;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{flex:0 0 auto;display:flex;align-items:center;justify-content:center}
+  .topbar h1{
+    margin:0;
+    font-size:clamp(15px,3.6vmin,34px);
+    color:#5b4b8a;
+    letter-spacing:.03em;
+    text-shadow:0 .12em 0 #fff;
+  }
+
+  /* ---------- layout: имена сверху, возраст снизу ---------- */
+  main{
+    flex:1 1 auto;min-height:0;
+    display:flex;
+    flex-direction:column;   /* всегда вертикально */
+    gap:var(--gap);
+  }
+
+  .card{
+    min-width:0;min-height:0;
+    display:flex;flex-direction:column;
+    gap:clamp(4px,1.2vmin,14px);
+    padding:clamp(7px,1.8vmin,20px);
+    border-radius:var(--radius);
+    background:rgba(255,255,255,.76);
+    backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);
+  }
+
+  .card--names{
+    flex:1.4 1 0;
+    box-shadow:inset 0 0 0 3px #cfe6ff, 0 .5em 1em rgba(60,110,180,.12);
+  }
+  .card--ages{
+    flex:1 1 0;
+    box-shadow:inset 0 0 0 3px #ffd9c7, 0 .5em 1em rgba(200,120,60,.12);
+  }
+
+  /* ---------- question ---------- */
+  .question{
+    flex:0 0 auto;margin:0;
+    display:flex;align-items:center;justify-content:center;
+    gap:.4em;
+    font-size:var(--q-font);
+    font-weight:800;line-height:1.1;text-align:center;
+    color:#4a3b6b;
+  }
+
+  .speaker{
+    flex:0 0 auto;
+    width:clamp(32px,6.4vmin,56px);
+    height:clamp(32px,6.4vmin,56px);
+    display:grid;place-items:center;
+    font-size:clamp(15px,3vmin,26px);
+    border:0;border-radius:50%;
+    background:#fff;cursor:pointer;
+    box-shadow:0 .18em 0 rgba(0,0,0,.12);
+    transition:transform .1s, box-shadow .1s, background .2s;
+  }
+  .speaker:active{transform:translateY(.18em);box-shadow:none}
+  .speaker.speaking{background:#fff3b0}
+
+  /* ---------- answers ---------- */
+  .answers{
+    flex:1 1 auto;min-height:0;
+    display:grid;gap:clamp(5px,1.3vmin,14px);
+    overflow:hidden;
+  }
+
+  /* 6 имён: 3 колонки × 2 ряда */
+  .answers--names{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(2,minmax(0,1fr));
+  }
+
+  /* 3 возраста: один ряд */
+  .answers--ages{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:minmax(0,1fr);
+  }
+
+  /* ---------- buttons ---------- */
+  .btn{
+    --c:#39a9f5;--cd:#1f7fc4;
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:.06em;
+    min-width:0;min-height:0;
+    padding:.28em .2em;
+    border:0;
+    border-radius:var(--radius);
+    font:inherit;
+    font-size:var(--btn-font);
+    font-weight:800;
+    line-height:1.05;
+    text-align:center;
+    color:#fff;
+    background:var(--c);
+    box-shadow:
+      0 .24em 0 var(--cd),
+      0 .35em .8em rgba(40,40,90,.18),
+      inset 0 .18em 0 rgba(255,255,255,.35);
+    cursor:pointer;
+    overflow:hidden;
+    transition:transform .09s ease, box-shadow .09s ease, filter .15s ease;
+  }
+
+  .btn:active{
+    transform:translateY(.24em);
+    box-shadow:
+      0 0 0 var(--cd),
+      0 .08em .3em rgba(40,40,90,.16),
+      inset 0 .18em 0 rgba(255,255,255,.25);
+  }
+
+  .btn .pre{font-size:.55em;font-weight:700;opacity:.92;line-height:1}
+  .btn .word{font-size:1em;font-weight:900;letter-spacing:.01em;line-height:1.05}
+  .btn .num{font-size:.85em;font-weight:800;opacity:.9;white-space:nowrap}
+
+  .btn--age{
+    flex-direction:row;flex-wrap:wrap;
+    column-gap:.25em;row-gap:0;
+    font-size:calc(var(--btn-font) * .92);
+  }
+
+  .btn.speaking{
+    filter:brightness(1.08);
+    animation:pop .55s ease-in-out infinite alternate;
+  }
+  @keyframes pop{
+    from{transform:translateY(0) scale(1)}
+    to  {transform:translateY(-.1em) scale(1.03)}
+  }
+
+  /* ---------- очень маленькая высота (телефон в альбоме) ---------- */
+  @media (max-height:460px){
+    :root{
+      --pad:5px;
+      --gap:4px;
+      --btn-font:clamp(14px,4.4vmin,26px);
+      --q-font:clamp(13px,3.8vmin,24px);
+    }
+    .topbar{display:none}
+    .card--names{flex:1.3 1 0}
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <h1>🗣️ Let's talk!</h1>
+  </div>
+
+  <main>
+
+    <!-- ================= QUESTION 1: NAME ================= -->
+    <section class="card card--names">
+      <h2 class="question">
+        <span>What's your name?</span>
+        <button class="speaker" data-say="What's your name?" aria-label="Listen to the question">🔊</button>
+      </h2>
+
+      <div class="answers answers--names">
+        <!-- Савелий: имя озвучивается по-русски -->
+        <button class="btn btn--name" style="--c:#39a9f5;--cd:#1f7fc4"
+                data-say="I'm" data-say-ru="Савелий">
+          <span class="pre">I'm</span><span class="word">Saveliy</span>
+        </button>
+
+        <!-- Ева: имя озвучивается по-русски -->
+        <button class="btn btn--name" style="--c:#ff6fae;--cd:#d94a8c"
+                data-say="I'm" data-say-ru="Ева">
+          <span class="pre">I'm</span><span class="word">Eva</span>
+        </button>
+
+        <!-- Демьян: имя озвучивается по-русски -->
+        <button class="btn btn--name" style="--c:#3ecf8e;--cd:#22a86c"
+                data-say="I'm" data-say-ru="Демьян">
+          <span class="pre">I'm</span><span class="word">Demian</span>
+        </button>
+
+        <!-- Leo -->
+        <button class="btn btn--name" style="--c:#ffa32e;--cd:#d97e0a" data-say="I'm Leo.">
+          <span class="pre">I'm</span><span class="word">Leo</span>
+        </button>
+
+        <button class="btn btn--name" style="--c:#9b7bff;--cd:#7550e0" data-say="I'm Ivan.">
+          <span class="pre">I'm</span><span class="word">Ivan</span>
+        </button>
+        <button class="btn btn--name" style="--c:#2fc9c1;--cd:#17a49d" data-say="I'm Nikita.">
+          <span class="pre">I'm</span><span class="word">Nikita</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= QUESTION 2: AGE ================= -->
+    <section class="card card--ages">
+      <h2 class="question">
+        <span>How old are you?</span>
+        <button class="speaker" data-say="How old are you?" aria-label="Listen to the question">🔊</button>
+      </h2>
+
+      <div class="answers answers--ages">
+        <button class="btn btn--age" style="--c:#ff7a59;--cd:#d94f2c" data-say="I'm six.">
+          I'm six. <span class="num">(6)</span>
+        </button>
+        <button class="btn btn--age" style="--c:#ffb020;--cd:#d98a00;color:#4b3200" data-say="I'm seven.">
+          I'm seven. <span class="num">(7)</span>
+        </button>
+        <button class="btn btn--age" style="--c:#34c759;--cd:#1f9a41" data-say="I'm eight.">
+          I'm eight. <span class="num">(8)</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+(function () {
+  var synth = window.speechSynthesis;
+  var voiceCache = {};
+  var activeEl = null;
+
+  /* --- выбор голоса под нужный язык --- */
+  function getVoice(lang) {
+    if (!synth) return null;
+    lang = lang || 'en-US';
+    if (Object.prototype.hasOwnProperty.call(voiceCache, lang)) return voiceCache[lang];
+
+    var all = synth.getVoices() || [];
+    var pref = lang.toLowerCase().slice(0, 2);
+
+    var list = all.filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf(pref) === 0;
+    });
+
+    var best = null;
+    for (var i = 0; i < list.length; i++) {
+      if (/google/i.test(list[i].name)) { best = list[i]; break; }
+    }
+    if (!best) {
+      var nice = /samantha|karen|moira|aria|zira|jenny|milena|yuri|alena|katya/i;
+      for (var j = 0; j < list.length; j++) {
+        if (nice.test(list[j].name)) { best = list[j]; break; }
+      }
+    }
+    if (!best) best = list[0] || null;
+
+    voiceCache[lang] = best;
+    return best;
+  }
+
+  function clearVoiceCache() { voiceCache = {}; }
+
+  if (synth) {
+    clearVoiceCache();
+    if ('onvoiceschanged' in synth) synth.onvoiceschanged = clearVoiceCache;
+    setTimeout(clearVoiceCache, 400);
+    setTimeout(clearVoiceCache, 1200);
+  }
+
+  /* --- последовательное озвучивание нескольких фраз --- */
+  function speakChain(parts, el) {
+    if (!synth) return;
+
+    try { synth.cancel(); } catch (e) {}
+
+    if (activeEl) activeEl.classList.remove('speaking');
+    activeEl = el;
+    if (el) el.classList.add('speaking');
+
+    var i = 0;
+    var finished = false;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (el) el.classList.remove('speaking');
+      if (activeEl === el) activeEl = null;
+    }
+
+    function next() {
+      if (i >= parts.length) { finish(); return; }
+      var p = parts[i++];
+
+      var u = new SpeechSynthesisUtterance(p.t);
+      u.lang = p.lang || 'en-US';
+      u.rate = p.rate || 0.85;
+      u.pitch = p.pitch || 1.12;
+      u.volume = 1;
+
+      var v = getVoice(u.lang);
+      if (v) u.voice = v;
+
+      var advanced = false;
+      function advance() {
+        if (advanced) return;
+        advanced = true;
+        next();
+      }
+
+      u.onend = advance;
+      u.onerror = advance;
+
+      try { synth.speak(u); } catch (e) { advance(); }
+    }
+
+    setTimeout(next, 60);
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-say]') : null;
+    if (!el) return;
+
+    var main = el.getAttribute('data-say');
+    var ru   = el.getAttribute('data-say-ru');
+
+    var parts;
+    if (ru) {
+      /* например: "I'm" (англ.) + "Демьян" (рус.) */
+      parts = [
+        { t: main, lang: 'en-US', rate: 0.85, pitch: 1.12 },
+        { t: ru,   lang: 'ru-RU', rate: 0.85, pitch: 1.1  }
+      ];
+    } else {
+      parts = [{ t: main, lang: 'en-US', rate: 0.85, pitch: 1.12 }];
+    }
+
+    speakChain(parts, el);
+  });
+})();
+</script>
+</body>
+</html>
